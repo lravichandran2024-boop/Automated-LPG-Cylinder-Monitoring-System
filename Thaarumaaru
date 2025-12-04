@@ -1,0 +1,63 @@
+import time
+import random
+
+GAS_THRESHOLD = 400
+LIDAR_THRESHOLD = 100
+LIDAR_TIMEOUT = 10   # seconds
+
+is_gas_on = False
+vessel_timer = time.time()
+
+def read_gas_sensor():
+    # Simulate gas levels (0–600)
+    return random.randint(0, 600)
+
+def read_lidar_sensor():
+    # Simulate distance in mm (50–300)
+    return random.randint(50, 300)
+
+def open_gas_valve():
+    print("Servo: OPEN (0°)")
+
+def close_gas_valve():
+    print("Servo: CLOSED (90°)")
+
+def buzzer_on():
+    print("BUZZER: ON")
+
+def buzzer_off():
+    print("BUZZER: OFF")
+
+
+while True:
+    gas_level = read_gas_sensor()
+    vessel_distance = read_lidar_sensor()
+
+    print(f"Gas Level: {gas_level} | Vessel Distance: {vessel_distance} mm")
+
+    # Gas Leak — emergency shutoff
+    if gas_level > GAS_THRESHOLD:
+        close_gas_valve()
+        buzzer_on()
+        print("⚠️ Gas Leak Detected — Shutting Off Gas!")
+        is_gas_on = False
+        time.sleep(1)
+        continue
+    else:
+        buzzer_off()
+
+    # Vessel detected
+    if vessel_distance < LIDAR_THRESHOLD:
+        vessel_timer = time.time()
+        if not is_gas_on:
+            open_gas_valve()
+            print("Vessel Detected — Gas Flowing")
+            is_gas_on = True
+    else:
+        # No vessel for timeout duration
+        if is_gas_on and time.time() - vessel_timer > LIDAR_TIMEOUT:
+            close_gas_valve()
+            print("No Vessel for 10s — Gas Shut Off")
+            is_gas_on = False
+
+    time.sleep(1)
